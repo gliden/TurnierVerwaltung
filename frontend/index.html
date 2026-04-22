@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kampfkunst Turnier – Anmeldung</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --accent: #8b1a1a;
+    --accent-light: #b5292929;
+    --accent2: #c8a14a;
+    --text: #1a1a1a;
+    --text-muted: #6b6460;
+    --radius: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--accent);
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(255,255,255,0.03) 20px,
+      rgba(255,255,255,0.03) 40px
+    );
+  }
+
+  .header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 0.95rem;
+    opacity: 0.8;
+    letter-spacing: 0.5px;
+  }
+
+  /* Progress */
+  .progress-bar {
+    background: rgba(255,255,255,0.15);
+    padding: 20px 24px;
+  }
+
+  .progress-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .step-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+  }
+
+  .step-indicator:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: calc(50% + 18px);
+    right: calc(-50% + 18px);
+    height: 2px;
+    background: rgba(255,255,255,0.3);
+    transition: background 0.3s;
+  }
+
+  .step-indicator.completed:not(:last-child)::after,
+  .step-indicator.active:not(:last-child)::after {
+    background: var(--accent2);
+  }
+
+  .step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.6);
+    transition: all 0.3s;
+    background: transparent;
+    margin-bottom: 6px;
+  }
+
+  .step-indicator.active .step-circle {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #000;
+    box-shadow: 0 0 0 4px rgba(200,161,74,0.3);
+  }
+
+  .step-indicator.completed .step-circle {
+    background: rgba(255,255,255,0.9);
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .step-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+  }
+
+  .step-indicator.active .step-label,
+  .step-indicator.completed .step-label { color: rgba(255,255,255,0.95); }
+
+  /* Main content */
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .card h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+  }
+
+  input, select, textarea {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: #fdfdfc;
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139,26,26,0.1);
+  }
+
+  input.error { border-color: #c0392b; }
+
+  .field-error { font-size: 0.8rem; color: #c0392b; margin-top: -4px; }
+
+  /* Turnier selection */
+  .turnier-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .turnier-option {
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .turnier-option:hover { border-color: var(--accent); background: #fdf5f5; }
+  .turnier-option.selected { border-color: var(--accent); background: #fdf5f5; box-shadow: 0 0 0 3px rgba(139,26,26,0.1); }
+
+  .turnier-option input[type="radio"] { display: none; }
+
+  .turnier-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .turnier-option.selected .turnier-icon { background: var(--accent2); }
+
+  .turnier-info h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .turnier-info p { font-size: 0.85rem; color: var(--text-muted); }
+  .turnier-meta { display: flex; gap: 16px; margin-top: 4px; }
+  .turnier-meta span { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* Starter */
+  .starter-card {
+    background: #f9f8f6;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .starter-header {
+    background: var(--accent);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .starter-header h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .starter-body { padding: 20px; }
+
+  .pool-entry {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 12px;
+  }
+
+  .pool-entry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .pool-entry-header span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+  }
+
+  .pool-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sync-field { grid-column: 1 / -1; }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(155,89,182,0.1);
+    border: 1px solid rgba(155,89,182,0.3);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #7d3c98;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #721515; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(139,26,26,0.3); }
+  .btn-secondary { background: white; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-gold { background: var(--accent2); color: #000; }
+  .btn-gold:hover { background: #b5892e; }
+  .btn-sm { padding: 7px 14px; font-size: 0.8rem; }
+  .btn-outline-danger { background: transparent; color: #c0392b; border: 1.5px solid #c0392b; padding: 6px 12px; font-size: 0.8rem; }
+  .btn-outline-danger:hover { background: #c0392b; color: white; }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Success */
+  .success-screen {
+    text-align: center;
+    padding: 48px 24px;
+  }
+
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 24px;
+    animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-screen h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .success-screen p { color: var(--text-muted); max-width: 400px; margin: 0 auto; line-height: 1.6; }
+
+  .summary-box {
+    background: #f9f8f6;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin: 24px 0;
+    text-align: left;
+  }
+
+  .summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .label { font-size: 0.85rem; color: var(--text-muted); }
+  .summary-row .value { font-weight: 700; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .pool-fields { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.5rem; }
+    .card { padding: 20px; }
+  }
+
+  .alert-error {
+    background: #fdf2f2;
+    border: 1px solid #f5c6cb;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    color: #c0392b;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+  }
+
+  .empty-turnier {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>⛩ Kampfkunst Turnier</h1>
+    <p>Online-Anmeldung</p>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-inner">
+      <div class="step-indicator active" id="step-ind-1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Turnier</div>
+      </div>
+      <div class="step-indicator" id="step-ind-2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Verein</div>
+      </div>
+      <div class="step-indicator" id="step-ind-3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Starter</div>
+      </div>
+      <div class="step-indicator" id="step-ind-4">
+        <div class="step-circle">✓</div>
+        <div class="step-label">Abschluss</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SCHRITT 1: Turnier wählen -->
+  <div id="step-1">
+    <div class="card">
+      <h2>🏆 Turnier auswählen</h2>
+      <div id="turnier-list" class="turnier-grid">
+        <div class="empty-turnier">Turniere werden geladen...</div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <span></span>
+      <button class="btn btn-primary" onclick="goToStep2()">Weiter →</button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 2: Vereinsdaten -->
+  <div id="step-2" style="display:none">
+    <div class="card">
+      <h2>🏛 Vereinsdaten</h2>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Vereinsname *</label>
+          <input type="text" id="vereinsname" placeholder="Name Ihres Vereins">
+          <div class="field-error" id="err-vereinsname"></div>
+        </div>
+        <div class="form-group full">
+          <label>Ansprechpartner *</label>
+          <input type="text" id="ansprechpartner" placeholder="Vor- und Nachname">
+          <div class="field-error" id="err-ansprechpartner"></div>
+        </div>
+        <div class="form-group">
+          <label>Telefonnummer *</label>
+          <input type="tel" id="telefon" placeholder="+49 123 456789">
+          <div class="field-error" id="err-telefon"></div>
+        </div>
+        <div class="form-group">
+          <label>E-Mail-Adresse *</label>
+          <input type="email" id="email" placeholder="kontakt@verein.de">
+          <div class="field-error" id="err-email"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goToStep(1)">← Zurück</button>
+      <button class="btn btn-primary" onclick="goToStep3()">Weiter →</button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 3: Starter -->
+  <div id="step-3" style="display:none">
+    <div class="card">
+      <h2>🥋 Starter erfassen</h2>
+      <p style="color:var(--text-muted);margin-bottom:20px;font-size:0.9rem">Fügen Sie alle Starter hinzu und wählen Sie die jeweiligen Pools aus.</p>
+      <div id="starter-list"></div>
+      <button class="btn btn-gold" onclick="addStarter()">+ Starter hinzufügen</button>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goToStep(2)">← Zurück</button>
+      <button class="btn btn-primary" onclick="submitAnmeldung()">Anmeldung absenden ✓</button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 4: Erfolg -->
+  <div id="step-4" style="display:none">
+    <div class="card">
+      <div class="success-screen">
+        <div class="success-icon">✓</div>
+        <h2>Anmeldung erfolgreich!</h2>
+        <p>Ihre Anmeldung wurde erfolgreich übermittelt. Sie erhalten eine Bestätigung sobald Ihre Anmeldung geprüft wurde.</p>
+        <div class="summary-box" id="success-summary"></div>
+        <button class="btn btn-primary" onclick="resetForm()" style="margin-top:8px">Neue Anmeldung</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== STATE =====================
+let state = {
+  currentStep: 1,
+  selectedTurnier: null,
+  pools: [],
+  starter: [],
+  starterCount: 0,
+};
+
+// ===================== INIT =====================
+async function init() {
+  const res = await fetch('../backend/api_turniere.php?action=list');
+  const turniere = await res.json();
+  const active = turniere.filter(t => t.aktiv == 1);
+  const el = document.getElementById('turnier-list');
+
+  if (!active.length) {
+    el.innerHTML = `<div class="empty-turnier">Derzeit sind keine Turniere für Anmeldungen geöffnet.</div>`;
+    return;
+  }
+
+  el.innerHTML = active.map(t => `
+    <label class="turnier-option" onclick="selectTurnier(${t.id}, this)">
+      <input type="radio" name="turnier" value="${t.id}">
+      <div class="turnier-icon">🏆</div>
+      <div class="turnier-info">
+        <h3>${esc(t.name)}</h3>
+        <div class="turnier-meta">
+          <span>📅 ${formatDate(t.datum)}</span>
+          <span>📍 ${esc(t.ort)}</span>
+          ${t.anmeldeschluss ? `<span>⏰ Anmeldeschluss: ${formatDate(t.anmeldeschluss)}</span>` : ''}
+        </div>
+        ${t.beschreibung ? `<p style="margin-top:6px;font-size:0.82rem">${esc(t.beschreibung)}</p>` : ''}
+      </div>
+    </label>
+  `).join('');
+}
+
+// ===================== STEP CONTROL =====================
+function goToStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step-' + i).style.display = i === n ? 'block' : 'none';
+    const ind = document.getElementById('step-ind-' + i);
+    if (ind) {
+      ind.classList.remove('active', 'completed');
+      if (i < n) ind.classList.add('completed');
+      if (i === n) ind.classList.add('active');
+    }
+  }
+  state.currentStep = n;
+  window.scrollTo(0, 0);
+}
+
+async function goToStep2() {
+  if (!state.selectedTurnier) { alert('Bitte wählen Sie ein Turnier aus.'); return; }
+  // Load pools for this tournament
+  const res = await fetch(`../backend/api_pools.php?turnier_id=${state.selectedTurnier.id}`);
+  state.pools = await res.json();
+  goToStep(2);
+}
+
+function goToStep3() {
+  const errors = validateStep2();
+  if (errors) return;
+  if (state.starter.length === 0) addStarter();
+  renderStarter();
+  goToStep(3);
+}
+
+// ===================== TURNIER =====================
+function selectTurnier(id, el) {
+  document.querySelectorAll('.turnier-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const allTurniere = JSON.parse(document.getElementById('turnier-data').textContent || '[]');
+  // We'll store minimal info
+  state.selectedTurnier = { id };
+}
+
+// Actually we get turnier info differently - let's patch
+async function selectTurnierById(id, label) {
+  document.querySelectorAll('.turnier-option').forEach(o => o.classList.remove('selected'));
+  label.classList.add('selected');
+  state.selectedTurnier = { id };
+  // Fetch full details
+  const res = await fetch(`../backend/api_turniere.php?action=get&id=${id}`);
+  const t = await res.json();
+  state.selectedTurnier = t;
+}
+
+// ===================== STEP 2 VALIDATION =====================
+function validateStep2() {
+  let hasError = false;
+  const fields = ['vereinsname', 'ansprechpartner', 'telefon', 'email'];
+  fields.forEach(f => {
+    const val = document.getElementById(f).value.trim();
+    const errEl = document.getElementById('err-' + f);
+    let err = '';
+    if (!val) err = 'Dieses Feld ist erforderlich.';
+    else if (f === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) err = 'Ungültige E-Mail-Adresse.';
+    errEl.textContent = err;
+    document.getElementById(f).classList.toggle('error', !!err);
+    if (err) hasError = true;
+  });
+  return hasError;
+}
+
+// ===================== STARTER =====================
+function addStarter() {
+  state.starterCount++;
+  const id = state.starterCount;
+  state.starter.push({ id, pools: [] });
+  renderStarter();
+}
+
+function removeStarter(id) {
+  state.starter = state.starter.filter(s => s.id !== id);
+  renderStarter();
+}
+
+function renderStarter() {
+  const el = document.getElementById('starter-list');
+  if (!state.starter.length) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = state.starter.map((s, idx) => `
+    <div class="starter-card" id="starter-card-${s.id}">
+      <div class="starter-header">
+        <h4>Starter ${idx + 1}</h4>
+        ${state.starter.length > 1 ? `<button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border:none" onclick="removeStarter(${s.id})">✕ Entfernen</button>` : ''}
+      </div>
+      <div class="starter-body">
+        <div class="form-grid" style="margin-bottom:20px">
+          <div class="form-group">
+            <label>Nachname *</label>
+            <input type="text" placeholder="Mustermann" 
+                   value="${esc(s.nachname || '')}"
+                   onchange="updateStarter(${s.id}, 'nachname', this.value)">
+          </div>
+          <div class="form-group">
+            <label>Vorname *</label>
+            <input type="text" placeholder="Max" 
+                   value="${esc(s.vorname || '')}"
+                   onchange="updateStarter(${s.id}, 'vorname', this.value)">
+          </div>
+          <div class="form-group full">
+            <label>Geburtsdatum *</label>
+            <input type="date" 
+                   value="${s.geburtsdatum || ''}"
+                   onchange="updateStarter(${s.id}, 'geburtsdatum', this.value)">
+          </div>
+        </div>
+
+        <div style="border-top:1.5px solid var(--border);padding-top:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <label>Pools</label>
+            <button class="btn btn-sm btn-secondary" onclick="addPool(${s.id})">+ Pool hinzufügen</button>
+          </div>
+          ${s.pools.length === 0 ? '<p style="color:var(--text-muted);font-size:0.85rem">Noch keine Pools hinzugefügt.</p>' : ''}
+          <div id="pools-of-${s.id}">
+            ${s.pools.map((p, pidx) => renderPoolEntry(s.id, p, pidx)).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPoolEntry(starterId, pool, idx) {
+  const syncPool = state.pools.find(p => p.id == pool.pool_id && p.ist_synchron == 1);
+  return `
+    <div class="pool-entry" id="pool-entry-${starterId}-${idx}">
+      <div class="pool-entry-header">
+        <span>Pool ${idx + 1}</span>
+        <button class="btn btn-outline-danger" onclick="removePool(${starterId}, ${idx})">✕</button>
+      </div>
+      <div class="pool-fields">
+        <div class="form-group">
+          <label>Pool *</label>
+          <select onchange="updatePool(${starterId}, ${idx}, 'pool_id', this.value)">
+            <option value="">– Pool wählen –</option>
+            ${state.pools.map(p => `
+              <option value="${p.id}" ${pool.pool_id == p.id ? 'selected' : ''}>
+                ${esc(p.name)}${p.ist_synchron == 1 ? ' 🔄' : ''}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Graduierung *</label>
+          <input type="text" placeholder="z.B. 8. Kyu / 1. Dan" 
+                 value="${esc(pool.graduierung || '')}"
+                 onchange="updatePool(${starterId}, ${idx}, 'graduierung', this.value)">
+        </div>
+        ${syncPool ? `
+          <div class="form-group sync-field">
+            <div class="sync-badge">🔄 Synchron-Pool</div>
+            <label>Team-Name *</label>
+            <input type="text" placeholder="Name des Teams" 
+                   value="${esc(pool.teamname || '')}"
+                   onchange="updatePool(${starterId}, ${idx}, 'teamname', this.value)">
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function updateStarter(id, field, value) {
+  const s = state.starter.find(x => x.id === id);
+  if (s) s[field] = value;
+}
+
+function updatePool(starterId, poolIdx, field, value) {
+  const s = state.starter.find(x => x.id === starterId);
+  if (s && s.pools[poolIdx] !== undefined) {
+    s.pools[poolIdx][field] = value;
+    // Re-render pools area to show/hide sync field
+    if (field === 'pool_id') {
+      document.getElementById(`pools-of-${starterId}`).innerHTML =
+        s.pools.map((p, i) => renderPoolEntry(starterId, p, i)).join('');
+    }
+  }
+}
+
+function addPool(starterId) {
+  const s = state.starter.find(x => x.id === starterId);
+  if (s) {
+    s.pools.push({ pool_id: '', graduierung: '', teamname: '' });
+    // Re-render just the pool list
+    document.getElementById(`pools-of-${starterId}`).innerHTML =
+      s.pools.map((p, i) => renderPoolEntry(starterId, p, i)).join('');
+  }
+}
+
+function removePool(starterId, poolIdx) {
+  const s = state.starter.find(x => x.id === starterId);
+  if (s) {
+    s.pools.splice(poolIdx, 1);
+    document.getElementById(`pools-of-${starterId}`).innerHTML =
+      s.pools.map((p, i) => renderPoolEntry(starterId, p, i)).join('');
+  }
+}
+
+// ===================== SUBMIT =====================
+async function submitAnmeldung() {
+  // Collect latest values from DOM
+  collectStarterFromDOM();
+
+  // Validate
+  let errors = [];
+  if (state.starter.length === 0) { errors.push('Mindestens ein Starter muss erfasst werden.'); }
+
+  state.starter.forEach((s, i) => {
+    if (!s.nachname?.trim()) errors.push(`Starter ${i+1}: Nachname fehlt`);
+    if (!s.vorname?.trim()) errors.push(`Starter ${i+1}: Vorname fehlt`);
+    if (!s.geburtsdatum) errors.push(`Starter ${i+1}: Geburtsdatum fehlt`);
+    s.pools.forEach((p, j) => {
+      if (!p.pool_id) errors.push(`Starter ${i+1}, Pool ${j+1}: Pool nicht ausgewählt`);
+      if (!p.graduierung?.trim()) errors.push(`Starter ${i+1}, Pool ${j+1}: Graduierung fehlt`);
+      const poolDef = state.pools.find(x => x.id == p.pool_id);
+      if (poolDef?.ist_synchron == 1 && !p.teamname?.trim()) {
+        errors.push(`Starter ${i+1}, Pool ${j+1}: Team-Name erforderlich (Synchron-Pool)`);
+      }
+    });
+  });
+
+  if (errors.length) {
+    const errHtml = errors.map(e => `• ${e}`).join('<br>');
+    const existing = document.querySelector('#step-3 .alert-error');
+    if (existing) existing.remove();
+    const div = document.createElement('div');
+    div.className = 'alert-error';
+    div.innerHTML = '<strong>Bitte korrigieren Sie folgende Fehler:</strong><br>' + errHtml;
+    document.querySelector('#step-3 .card').prepend(div);
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  const payload = {
+    turnier_id: state.selectedTurnier.id,
+    vereinsname: document.getElementById('vereinsname').value.trim(),
+    ansprechpartner: document.getElementById('ansprechpartner').value.trim(),
+    telefon: document.getElementById('telefon').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    starter: state.starter,
+  };
+
+  try {
+    const res = await fetch('../backend/api_anmeldungen.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.error) { alert('Fehler: ' + data.error); return; }
+
+    // Show success
+    document.getElementById('success-summary').innerHTML = `
+      <div class="summary-row"><span class="label">Turnier</span><span class="value">${esc(state.selectedTurnier.name || 'Turnier')}</span></div>
+      <div class="summary-row"><span class="label">Verein</span><span class="value">${esc(payload.vereinsname)}</span></div>
+      <div class="summary-row"><span class="label">Ansprechpartner</span><span class="value">${esc(payload.ansprechpartner)}</span></div>
+      <div class="summary-row"><span class="label">E-Mail</span><span class="value">${esc(payload.email)}</span></div>
+      <div class="summary-row"><span class="label">Starter</span><span class="value">${state.starter.length}</span></div>
+    `;
+    goToStep(4);
+  } catch (e) {
+    alert('Verbindungsfehler: ' + e.message);
+  }
+}
+
+function collectStarterFromDOM() {
+  // Values that were updated via input events are already in state
+  // This handles cases where user didn't tab out
+  state.starter.forEach((s) => {
+    const card = document.getElementById('starter-card-' + s.id);
+    if (!card) return;
+    const inputs = card.querySelectorAll('input[type="text"], input[type="date"]');
+    // Nachname, Vorname, Geburtsdatum
+    const baseInputs = card.querySelector('.form-grid')?.querySelectorAll('input');
+    if (baseInputs) {
+      if (baseInputs[0]) s.nachname = baseInputs[0].value;
+      if (baseInputs[1]) s.vorname = baseInputs[1].value;
+      if (baseInputs[2]) s.geburtsdatum = baseInputs[2].value;
+    }
+  });
+}
+
+function resetForm() {
+  state = { currentStep: 1, selectedTurnier: null, pools: [], starter: [], starterCount: 0 };
+  document.getElementById('vereinsname').value = '';
+  document.getElementById('ansprechpartner').value = '';
+  document.getElementById('telefon').value = '';
+  document.getElementById('email').value = '';
+  goToStep(1);
+}
+
+// ===================== UTILS =====================
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function formatDate(d) {
+  if (!d) return '';
+  const [y, m, day] = d.split('-');
+  return `${day}.${m}.${y}`;
+}
+
+// Patch turnier selection to fetch data
+document.addEventListener('click', e => {
+  const label = e.target.closest('.turnier-option');
+  if (label) {
+    const radio = label.querySelector('input[type="radio"]');
+    if (radio) selectTurnierById(radio.value, label);
+  }
+});
+
+init();
+</script>
+</body>
+</html>
