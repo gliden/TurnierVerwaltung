@@ -1,0 +1,18 @@
+Options -Indexes
+
+# PHP-Dateien in includes nicht direkt aufrufen
+<IfModule mod_authz_core.c>
+    <FilesMatch "^(db|helpers)\.php$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "^(db|helpers)\.php$">
+        Order deny,allow
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+# Hinweis: <Directory> ist in .htaccess nicht zulässig.
+# Für einen vollständigen Schutz des includes-Verzeichnisses sollten Sie
+# eine eigene .htaccess in includes/ oder die Serverkonfiguration verwenden.
